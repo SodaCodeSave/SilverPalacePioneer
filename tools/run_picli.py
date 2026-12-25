@@ -1,5 +1,6 @@
 """构建本地 MaaPiCli 运行目录并启动 MaaPiCli。"""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -16,7 +17,13 @@ def sync_runtime() -> None:
     if not (PICLI_BIN / "MaaPiCli.exe").exists():
         sys.exit(f"未找到 MaaPiCli：{PICLI_BIN / 'MaaPiCli.exe'}")
 
-    shutil.copytree(PICLI_BIN, RUNTIME_DIR, dirs_exist_ok=True)
+    try:
+        shutil.copytree(PICLI_BIN, RUNTIME_DIR, dirs_exist_ok=True)
+    except shutil.Error as exc:
+        locked = [i for i in exc.args[0] if not Path(i[1]).exists()]
+        if locked:
+            raise
+        print("检测到 MaaPiCli 正在运行，跳过占用中的运行库文件。")
     shutil.copy2(ASSETS_DIR / "interface.json", RUNTIME_DIR / "interface.json")
     shutil.copytree(ASSETS_DIR / "resource", RUNTIME_DIR / "resource", dirs_exist_ok=True)
     shutil.copytree(ROOT / "agent", RUNTIME_DIR / "agent", dirs_exist_ok=True)
@@ -31,7 +38,9 @@ def sync_runtime() -> None:
 def main() -> int:
     sync_runtime()
     cmd = [str(RUNTIME_DIR / "MaaPiCli.exe"), *sys.argv[1:]]
-    return subprocess.run(cmd, cwd=RUNTIME_DIR).returncode
+    env = os.environ.copy()
+    env["PATH"] = os.pathsep.join([str(Path(sys.executable).parent), env.get("PATH", "")])
+    return subprocess.run(cmd, cwd=RUNTIME_DIR, env=env).returncode
 
 
 if __name__ == "__main__":
