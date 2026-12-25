@@ -1,0 +1,6 @@
+assets: ../install
+
+app:
+  # 包名为 com.aliothmoon.maafw.maasilverpalace
+  id: maasilverpalace
+  label: MaaSilverPalace

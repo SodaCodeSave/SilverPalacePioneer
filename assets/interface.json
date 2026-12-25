@@ -1,0 +1,109 @@
+{
+    // 本文件主要定义了通用 UI 的行为和显示内容
+    // 可参考文档和示例添加更多您需要的功能
+    // 文档：https://maafw.xyz/docs/3.3-ProjectInterfaceV2
+    // 示例：https://github.com/MaaXYZ/MaaFramework/blob/main/sample/interface.json
+    "interface_version": 2,
+    "name": "MaaSilverPalace",
+    "label": "白银之城",
+    "description": "基于 MaaFramework 的《白银之城》自动化助手。",
+    "contact": "https://github.com/",
+    "license": "MIT",
+    "welcome": "MaaSilverPalace 首次使用，请先选择控制器与任务。",
+    // 填写项目地址和版本号可实现自动更新功能
+    // "github": "https://github.com/<owner>/MaaSilverPalace",
+    "version": "0.1.0",
+    // Mirror酱为第三方分发服务，新项目默认关闭
+    // 若有需要请联系 Mirror酱 开通，直接自行开启是无法使用的
+    // "mirrorchyan_rid": "MaaSilverPalace",
+    // "mirrorchyan_multiplatform": true,
+    "controller": [
+        {
+            "name": "安卓端",
+            "label": "安卓端（模拟器 / 真机）",
+            "type": "Adb",
+            "display_short_side": 720 // 默认缩放分辨率的短边长度
+            // 国服包名：com.happyelements.silverpalace
+            // 国际服包名：com.elementagames.silverpalace.google
+        },
+        {
+            "name": "桌面端",
+            "label": "桌面端（PC 客户端）",
+            "type": "Win32",
+            "win32": {
+                // 窗口过滤正则，进入游戏后按实际窗口标题 / 类名调整
+                "class_regex": ".*",
+                "window_regex": "白银之城",
+                // 截图及控制方式，请根据项目实际情况修改
+                // 文档: https://maafw.xyz/docs/2.4-ControlMethods
+                "screencap": "PrintWindow", // 可选：GDI / FramePool / DXGI_DesktopDup / DXGI_DesktopDup_Window / PrintWindow / ScreenDC
+                "mouse": "PostMessageWithCursorPos", // 可选：Seize / SendMessage / PostMessage / SendMessageWithCursorPos / PostMessageWithCursorPos / Interception 等
+                "keyboard": "PostMessageWithCursorPos"
+            }
+        }
+    ],
+    "resource": [
+        {
+            "name": "国服",
+            "label": "国服",
+            "path": [
+                "./resource"
+            ]
+        }
+        // 其他区服可另建资源目录（如 ./resource_global）后在此追加
+    ],
+    "agent": {
+        "child_exec": "python",
+        "child_args": [
+            "./agent/main.py"
+        ]
+    },
+    "task": [
+        {
+            "name": "普通任务",
+            "entry": "MyTask1"
+        },
+        {
+            "name": "选项任务",
+            "entry": "MyTask2",
+            "option": [
+                "任务选项1"
+            ]
+        },
+        {
+            "name": "参数任务",
+            "entry": "MyTask3",
+            "option": [
+                "任务选项1"
+            ],
+            "pipeline_override": {}
+        },
+        {
+            "name": "自定义识别与动作示例",
+            "entry": "FindSmallestNumber"
+        }
+    ],
+    "option": {
+        "任务选项1": {
+            "type": "select",
+            "cases": [
+                {
+                    "name": "文本1",
+                    "pipeline_override": {
+                        "OcrTask": {
+                            "text": "文本1"
+                        }
+                    }
+                },
+                {
+                    "name": "文本2",
+                    "pipeline_override": {
+                        "OcrTask": {
+                            "text": "文本2"
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}
