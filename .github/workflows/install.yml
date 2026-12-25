@@ -150,7 +150,18 @@ jobs:
           "$PY_EXEC" -m pip install --no-cache-dir -r tools/requirements.txt
           "$PY_EXEC" tools/install.py "$TAG" "${{ matrix.os }}" "${{ matrix.arch }}"
           mv python install/python
-          "$PY_EXEC" tools/archive.py zip install "MaaSilverPalace-$PLATFORM-$TAG.zip"
+          case "${{ matrix.os }}" in
+            win)   PY_SUB="python/python.exe"; MXU_PATH="install/mxu.exe" ;;
+            macos) PY_SUB="python/bin/python3"; MXU_PATH="install/mxu.app/Contents/MacOS/mxu" ;;
+            linux) PY_SUB="python/bin/python3"; MXU_PATH="install/mxu" ;;
+          esac
+          (cd install/agent && "../$PY_SUB" -c "import main")
+          if [ "${{ matrix.os }}" = "win" ]; then
+            test -f "$MXU_PATH"
+          else
+            test -x "$MXU_PATH"
+          fi
+          "install/$PY_SUB" tools/archive.py zip install "MaaSilverPalace-$PLATFORM-$TAG.zip"
 
       - uses: actions/upload-artifact@v4
         with:
