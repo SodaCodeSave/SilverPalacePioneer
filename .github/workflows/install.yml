@@ -78,75 +78,22 @@ jobs:
       is_prerelease: ${{ steps.set_tag.outputs.is_prerelease }}
 
   install:
-    needs: [meta, python-runtime]
-    runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        os: [win, macos, linux]
-        arch: [aarch64, x86_64]
-      fail-fast: false
-    env:
-      PLATFORM: ${{ matrix.os }}-${{ matrix.arch }}
-      TAG: ${{ needs.meta.outputs.tag }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Download OCR model
-        run: |
-          mkdir -p assets/resource/model/ocr
-          curl -fsSL https://download.maafw.xyz/MaaCommonAssets/OCR/ppocr_v6/ppocr_v6-small.zip -o "$RUNNER_TEMP/ocr.zip"
-          unzip -qo "$RUNNER_TEMP/ocr.zip" -d assets/resource/model/ocr
-
-      - name: Download MaaFramework and MXU
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MAAFW_TAG: ${{ needs.meta.outputs.maafw_version }}
-          MXU_TAG: ${{ needs.meta.outputs.mxu_version }}
-        run: |
-          gh release download "$MAAFW_TAG" -R MaaXYZ/MaaFramework -p "MAA-$PLATFORM-*.zip"
-          unzip -q MAA-*.zip "bin/*" "share/MaaAgentBinary/*" -d deps
-          gh release download "$MXU_TAG" -R MaaXYZ/MXU -p "MXU-$PLATFORM-*"
-          mkdir install
-          case "${{ matrix.os }}" in
-            win)   unzip -q MXU-*.zip mxu.exe -d install ;;
-            macos) tar -xzf MXU-*.tar.gz -C install ./mxu.app ;;
-            linux) tar -xzf MXU-*.tar.gz -C install ./mxu ;;
-          esac
-
-      - name: Download bundled Python runtime
-        uses: actions/download-artifact@v4
-        with:
-          name: python-runtime-${{ env.PLATFORM }}
-          path: ${{ runner.temp }}/python-runtime
-
-      - name: Install
-        run: |
-          mkdir -p install
-          tar -xzf "$RUNNER_TEMP/python-runtime/python-runtime.tar.gz" -C install
-          python -m pip install -r tools/requirements.txt
-          python tools/install.py "$TAG" "${{ matrix.os }}" "${{ matrix.arch }}"
-          cd install
-          zip -qry -y "../MaaSilverPalace-$PLATFORM-$TAG.zip" .
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MaaSilverPalace-${{ env.PLATFORM }}
-          path: MaaSilverPalace-*.zip
-          if-no-files-found: error
-          compression-level: 0
-
-  python-runtime:
     needs: meta
     runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - { platform: win-x86_64, runner: windows-latest, asset: x86_64-pc-windows-msvc, py_exec: python/python.exe }
-          - { platform: win-aarch64, runner: windows-11-arm, asset: aarch64-pc-windows-msvc, py_exec: python/python.exe }
-          - { platform: macos-x86_64, runner: macos-15-intel, asset: x86_64-apple-darwin, py_exec: python/bin/python3 }
-          - { platform: macos-aarch64, runner: macos-latest, asset: aarch64-apple-darwin, py_exec: python/bin/python3 }
-          - { platform: linux-x86_64, runner: ubuntu-24.04, asset: x86_64-unknown-linux-gnu, py_exec: python/bin/python3 }
-          - { platform: linux-aarch64, runner: ubuntu-24.04-arm, asset: aarch64-unknown-linux-gnu, py_exec: python/bin/python3 }
+          - { os: win, arch: x86_64, platform: win-x86_64, runner: windows-latest, py_asset: x86_64-pc-windows-msvc, py_exec: python/python.exe }
+          - { os: win, arch: aarch64, platform: win-aarch64, runner: windows-11-arm, py_asset: aarch64-pc-windows-msvc, py_exec: python/python.exe }
+          - { os: macos, arch: x86_64, platform: macos-x86_64, runner: macos-15-intel, py_asset: x86_64-apple-darwin, py_exec: python/bin/python3 }
+          - { os: macos, arch: aarch64, platform: macos-aarch64, runner: macos-latest, py_asset: aarch64-apple-darwin, py_exec: python/bin/python3 }
+          - { os: linux, arch: x86_64, platform: linux-x86_64, runner: ubuntu-24.04, py_asset: x86_64-unknown-linux-gnu, py_exec: python/bin/python3 }
+          - { os: linux, arch: aarch64, platform: linux-aarch64, runner: ubuntu-24.04-arm, py_asset: aarch64-unknown-linux-gnu, py_exec: python/bin/python3 }
+    env:
+      PLATFORM: ${{ matrix.platform }}
+      TAG: ${{ needs.meta.outputs.tag }}
+      PY_EXEC: ${{ matrix.py_exec }}
     steps:
       - uses: actions/checkout@v4
 
@@ -154,17 +101,17 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PYTHON_ASSET: ${{ matrix.asset }}
+          PY_ASSET: ${{ matrix.py_asset }}
         run: |
           version=$(gh release view -R astral-sh/python-build-standalone --json tagName -q .tagName)
           gh release download "$version" -R astral-sh/python-build-standalone \
-            -p "cpython-3.12.*-${PYTHON_ASSET}-install_only_stripped.tar.gz" --clobber
-          tar -xzf cpython-3.12.*-${PYTHON_ASSET}-install_only_stripped.tar.gz
+            -p "cpython-3.12.*-${PY_ASSET}-install_only_stripped.tar.gz" --clobber
+          tar -xzf cpython-3.12.*-${PY_ASSET}-install_only_stripped.tar.gz
+          rm -f cpython-3.12.*-${PY_ASSET}-install_only_stripped.tar.gz
 
       - name: Install agent dependencies into bundled Python
         shell: bash
         env:
-          PY_EXEC: ${{ matrix.py_exec }}
           MAAFW_TAG: ${{ needs.meta.outputs.maafw_version }}
         run: |
           "$PY_EXEC" -m pip install --no-cache-dir -r tools/agent_requirements.txt "MaaFw==${MAAFW_TAG#v}"
@@ -172,20 +119,43 @@ jobs:
 
       - name: Smoke test agent with bundled Python
         shell: bash
-        env:
-          PY_EXEC: ${{ matrix.py_exec }}
         run: |
           (cd agent && "../$PY_EXEC" -c "import main")
 
-      - name: Package Python runtime
+      - name: Download OCR model, MaaFramework and MXU
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAAFW_TAG: ${{ needs.meta.outputs.maafw_version }}
+          MXU_TAG: ${{ needs.meta.outputs.mxu_version }}
+        run: |
+          curl -fsSL https://download.maafw.xyz/MaaCommonAssets/OCR/ppocr_v6/ppocr_v6-small.zip -o ocr.zip
+          "$PY_EXEC" tools/archive.py extract ocr.zip assets/resource/model/ocr
+
+          gh release download "$MAAFW_TAG" -R MaaXYZ/MaaFramework -p "MAA-$PLATFORM-*.zip"
+          "$PY_EXEC" tools/archive.py extract MAA-*.zip deps bin share/MaaAgentBinary
+
+          gh release download "$MXU_TAG" -R MaaXYZ/MXU -p "MXU-$PLATFORM-*"
+          mkdir -p install
+          case "${{ matrix.os }}" in
+            win)   "$PY_EXEC" tools/archive.py extract MXU-*.zip install mxu.exe ;;
+            macos) tar -xzf MXU-*.tar.gz -C install ./mxu.app ;;
+            linux) tar -xzf MXU-*.tar.gz -C install ./mxu ;;
+          esac
+          rm -f ocr.zip MAA-*.zip MXU-*.zip
+
+      - name: Install
         shell: bash
         run: |
-          tar -czf python-runtime.tar.gz python
+          "$PY_EXEC" -m pip install --no-cache-dir -r tools/requirements.txt
+          "$PY_EXEC" tools/install.py "$TAG" "${{ matrix.os }}" "${{ matrix.arch }}"
+          mv python install/python
+          "$PY_EXEC" tools/archive.py zip install "MaaSilverPalace-$PLATFORM-$TAG.zip"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: python-runtime-${{ matrix.platform }}
-          path: python-runtime.tar.gz
+          name: MaaSilverPalace-${{ matrix.platform }}
+          path: MaaSilverPalace-*.zip
           if-no-files-found: error
           compression-level: 0
 

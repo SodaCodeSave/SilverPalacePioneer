@@ -32,6 +32,7 @@
 │   ├── run_mxu.py              # 下载 MXU 图形界面并构建本地运行目录后启动
 │   ├── validate_schema.py      # JSON Schema 校验
 │   ├── agent_requirements.txt  # 内置 Python 运行时的 Agent 依赖（numpy / Pillow）
+│   ├── archive.py              # CI 解压 / 打包 zip 辅助脚本
 │   └── install.py              # 发版打包脚本
 ├── docs/                       # 开发文档
 └── .github/workflows/          # CI：检查、发布
@@ -97,8 +98,9 @@ python tools/run_mxu.py
 
 发版时由 CI 内置便携 Python，终端用户无需安装 Python：
 
-- `install.yml` 的 `python-runtime` 任务按 `win/macos/linux × x86_64/aarch64` 在对应原生 runner 上下载 `python-build-standalone` 3.12（`install_only_stripped`），向其中安装 `tools/agent_requirements.txt`（numpy / Pillow）和与 MaaFW 同版本的 `MaaFw` Python SDK，并做 `import maa/numpy/PIL` 与 `import main` 冒烟检查。
-- `install` 任务把该运行时解压为 `install/python/`，`tools/install.py` 打包时会把 `interface.json` 的 `agent.child_exec` 改写为内置路径：Windows 为 `./python/python.exe`，macOS / Linux 为 `./python/bin/python3`，再与 MXU、MaaWrapper 运行库、资源、Agent 一并打包。
+- `install.yml` 的 `install` 任务按 `win/macos/linux × x86_64/aarch64` 在对应原生 runner 上直接产出最终发布包：下载 `python-build-standalone` 3.12（`install_only_stripped`），向其中安装 `tools/agent_requirements.txt`（numpy / Pillow）和与 MaaFW 同版本的 `MaaFw` Python SDK，并做 `import maa/numpy/PIL` 与 `import main` 冒烟检查。
+- 同一任务内下载 MXU 与 MaaFramework 运行库，将便携 Python 放到 `install/python/`，`tools/install.py` 会把 `interface.json` 的 `agent.child_exec` 改写为内置路径（Windows `./python/python.exe`，macOS / Linux `./python/bin/python3`），打包产物解压后根目录即为 `mxu.exe` / `mxu.app` / `mxu`。
+- CI 只上传最终产物 `MaaSilverPalace-<os>-<arch>`（以及 Android APK），没有中间 Python 运行时 artifact。
 - CI 选取的 MaaFW / MXU 版本均为正式版（不含 alpha/beta/rc），保证内置 `MaaFw` SDK 与 MaaFW 运行时协议版本一致。
 
 ## 如何开发
