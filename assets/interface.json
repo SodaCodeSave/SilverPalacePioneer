@@ -62,8 +62,11 @@
     },
     "task": [
         {
-            "name": "后台自动跳过（剧情 / 教程 / 钩索）",
-            "entry": "开始后台自动跳过"
+            "name": "一键开荒辅助",
+            "entry": "开始一键开荒辅助",
+            "option": [
+                "功能开关"
+            ]
         },
         {
             "name": "普通任务",
@@ -90,6 +93,66 @@
         }
     ],
     "option": {
+        "功能开关": {
+            "type": "checkbox",
+            "label": "功能开关",
+            "description": "选择要启用的自动处理功能，未勾选的功能不会执行",
+            "min_count": 1,
+            "default_case": [
+                "自动跳过剧情",
+                "自动翻页教程",
+                "自动钩索",
+                "自动交互"
+            ],
+            "cases": [
+                {
+                    "name": "自动跳过剧情",
+                    "label": "自动跳过剧情",
+                    "description": "识别右上角跳过图标，点击后确认“跳过剧情”弹窗",
+                    "pipeline_override": {
+                        "跳过剧情按钮": {
+                            "enabled": true
+                        },
+                        "确认跳过弹窗": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "自动翻页教程",
+                    "label": "自动翻页教程",
+                    "description": "自动翻完教程页面并在最后一页点击确定",
+                    "pipeline_override": {
+                        "教程下一页": {
+                            "enabled": true
+                        },
+                        "教程确定": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "自动钩索",
+                    "label": "自动钩索",
+                    "description": "出现“F 钩索”提示时自动按 F 触发钩索，可连续触发",
+                    "pipeline_override": {
+                        "钩索提示": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "自动交互",
+                    "label": "自动交互",
+                    "description": "出现任意 F 提示（交互、拾取、对话、钩索等）时自动按 F",
+                    "pipeline_override": {
+                        "交互提示": {
+                            "enabled": true
+                        }
+                    }
+                }
+            ]
+        },
         "任务选项1": {
             "type": "select",
             "cases": [

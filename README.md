@@ -29,7 +29,9 @@
 │   └── tools/                  # pipeline / interface 等 JSON Schema
 ├── tools/
 │   ├── run_picli.py            # 构建本地运行目录并启动 MaaPiCli
+│   ├── run_mxu.py              # 下载 MXU 图形界面并构建本地运行目录后启动
 │   ├── validate_schema.py      # JSON Schema 校验
+│   ├── agent_requirements.txt  # 内置 Python 运行时的 Agent 依赖（numpy / Pillow）
 │   └── install.py              # 发版打包脚本
 ├── docs/                       # 开发文档
 └── .github/workflows/          # CI：检查、发布
@@ -59,27 +61,45 @@ python tools/run_picli.py
 
 # 使用已保存的配置直接运行
 python tools/run_picli.py -d
+
+# 启动 MXU 图形界面（首次自动下载，仅准备不启动可加 --prepare）
+python tools/run_mxu.py
 ```
 
 `tools/run_picli.py` 会把 `deps/maapicli/bin`、`assets/interface.json`、`assets/resource`、`agent` 同步到 gitignored 的 `picli/` 目录，再在该目录启动 `MaaPiCli.exe`（MaaPiCli 以可执行文件所在目录作为项目目录）。修改 `assets/` 或 `agent/` 后重新运行即可生效。
+
+## 图形界面（MXU）
+
+图形界面使用开源 UI [MaaXYZ/MXU](https://github.com/MaaXYZ/MXU)（MaaFramework 通用界面），直接读取 `interface.json`。
+
+- 本地启动：`python tools/run_mxu.py`。脚本会下载最新正式版 MXU 到 gitignored 的 `ui/` 目录，并同步 `deps/bin` 运行库、`deps/share/MaaAgentBinary`、`assets/resource`、`assets/interface.json`、`agent` 后启动界面。本地 `interface.json` 的 `agent.child_exec` 为 `python`，使用 PATH 中已安装 `MaaFw` 的 Python。
+- 发布包由 CI 自动放入 `mxu.exe` / `mxu.app` / `mxu`，解压后直接启动即可。
 
 ## 控制器
 
 - **安卓端（Adb）**：支持模拟器 / 真机，国服包名 `com.happyelements.silverpalace`，国际服 `com.elementagames.silverpalace.google`。
 - **桌面端（Win32）**：窗口标题匹配 `SilverPalace`（国际服 `SilverPalaceClient` / 国服 `SilverPalace`），`screencap` 为 `FramePool`，并开启 `permission_required`（游戏进程为管理员权限）。输入方式已实测使用 `PostMessageWithCursorPos`（不生效时改用 `Seize` 或 `Interception`，说明见 [控制方式](./deps/docs/zh_cn/2.4-控制方式说明.md)）。
 
-## 后台自动跳过（剧情 / 教程 / 钩索）
+## 一键开荒辅助
 
-单一后台循环任务，持续轮询，命中哪个处理哪个：
+单一后台循环任务「一键开荒辅助」，通过界面里的「功能开关」（多选，默认全开，至少选一项）配置启用哪些功能，未勾选的功能不会执行：
 
-- **钩索**：自定义识别 `hook_prompt`（`agent/my_reco.py`）用 F 键帽模板匹配，命中后按 `F` 键；持续识别，可连续触发。
-- **剧情**：右上角跳过图标（`skip_button.png`）→ 点击 → “剧情梗概”弹窗的“跳过剧情”按钮（`skip_confirm.png`）→ 点击。跳过按钮隐藏时由玩家自行点击画面唤醒。
-- **教程**：下一页箭头可用时点击下一页（`page_next.png`），到最后一页后点击“确定”（`tutorial_confirm.png` + 页码圆点高亮双条件）。
-- 识别区域与模板均基于短边 720p（1280×720）游戏画面。
+- **自动跳过剧情**：右上角跳过图标（`skip_button.png`）→ 点击 → “剧情梗概”弹窗的“跳过剧情”按钮（`skip_confirm.png`）→ 点击。跳过按钮隐藏时由玩家自行点击画面唤醒。
+- **自动翻页教程**：下一页箭头可用时点击下一页（`page_next.png`），到最后一页后点击“确定”（`tutorial_confirm.png` + 页码圆点高亮双条件）。
+- **自动钩索**：识别 `F 钩索` 提示并按 `F`，可连续触发。
+- **自动交互**：识别任意 `F` 键帽提示（交互、拾取、对话、钩索等）并按 `F`。
+- 钩索与交互共用的自定义识别为 `f_prompt`（`agent/my_reco.py`），用 F 键帽模板做半分辨率 FFT 归一化相关匹配；识别区域与模板均基于短边 720p（1280×720）游戏画面。
+- 管线中各功能节点默认 `enabled: false`，由「功能开关」勾选项的 `pipeline_override` 打开。
 
-## Agent
+## Agent 与内置 Python 运行时
 
-`interface.json` 已启用 `agent`，子进程为 `python ./agent/main.py`（需 `python` 在 PATH 中，且已安装 `MaaFw`）。自定义识别 / 动作写法见 [agent.md](./docs/zh_cn/develop/agent.md)。
+`interface.json` 已启用 `agent`，本地开发时子进程为 `python ./agent/main.py`（依赖 PATH 中已安装 `MaaFw` 的 Python）。自定义识别 / 动作写法见 [agent.md](./docs/zh_cn/develop/agent.md)。
+
+发版时由 CI 内置便携 Python，终端用户无需安装 Python：
+
+- `install.yml` 的 `python-runtime` 任务按 `win/macos/linux × x86_64/aarch64` 在对应原生 runner 上下载 `python-build-standalone` 3.12（`install_only_stripped`），向其中安装 `tools/agent_requirements.txt`（numpy / Pillow）和与 MaaFW 同版本的 `MaaFw` Python SDK，并做 `import maa/numpy/PIL` 与 `import main` 冒烟检查。
+- `install` 任务把该运行时解压为 `install/python/`，`tools/install.py` 打包时会把 `interface.json` 的 `agent.child_exec` 改写为内置路径：Windows 为 `./python/python.exe`，macOS / Linux 为 `./python/bin/python3`，再与 MXU、MaaWrapper 运行库、资源、Agent 一并打包。
+- CI 选取的 MaaFW / MXU 版本均为正式版（不含 alpha/beta/rc），保证内置 `MaaFw` SDK 与 MaaFW 运行时协议版本一致。
 
 ## 如何开发
 

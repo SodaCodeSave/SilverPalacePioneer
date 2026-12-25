@@ -1,28 +1,42 @@
 {
     // 入口节点：持续检测钩索提示、剧情跳过与教程界面，命中后处理并回到本节点继续轮询
-    "开始后台自动跳过": {
+    "开始一键开荒辅助": {
         "recognition": "DirectHit",
         "action": "DoNothing",
         "timeout": -1,
         "rate_limit": 20,
         "next": [
             "[JumpBack]钩索提示",
+            "[JumpBack]交互提示",
             "[JumpBack]确认跳过弹窗",
             "[JumpBack]跳过剧情按钮",
             "[JumpBack]教程下一页",
             "[JumpBack]教程确定"
         ]
     },
-    // 出现“F 钩索”交互提示时按 F 触发钩锁
+    // 出现“F 钩索”提示时按 F 触发钩索
     "钩索提示": {
         "recognition": "Custom",
-        "custom_recognition": "hook_prompt",
+        "custom_recognition": "f_prompt",
         "custom_recognition_param": {
             "threshold": 0.75
         },
         "action": "ClickKey",
         "key": 70,
-        "post_delay": 150
+        "post_delay": 150,
+        "enabled": false
+    },
+    // 出现任意 F 提示（交互、拾取、对话等）时按 F 触发交互
+    "交互提示": {
+        "recognition": "Custom",
+        "custom_recognition": "f_prompt",
+        "custom_recognition_param": {
+            "threshold": 0.75
+        },
+        "action": "ClickKey",
+        "key": 70,
+        "post_delay": 150,
+        "enabled": false
     },
     // 剧情梗概弹窗：点击“跳过剧情”
     "确认跳过弹窗": {
@@ -31,7 +45,8 @@
         "roi": [600, 480, 450, 150],
         "threshold": 0.8,
         "action": "Click",
-        "post_delay": 800
+        "post_delay": 800,
+        "enabled": false
     },
     // 右上角跳过图标：点击后出现剧情梗概弹窗
     "跳过剧情按钮": {
@@ -40,7 +55,8 @@
         "roi": [1080, 0, 200, 120],
         "threshold": 0.7,
         "action": "Click",
-        "post_delay": 800
+        "post_delay": 800,
+        "enabled": false
     },
     // 教程未到最后一页：点击下一页
     "教程下一页": {
@@ -49,7 +65,8 @@
         "roi": [960, 240, 160, 140],
         "threshold": 0.8,
         "action": "Click",
-        "post_delay": 700
+        "post_delay": 700,
+        "enabled": false
     },
     // 教程最后一页：教程确定按钮与页码高亮同时存在时点击确定
     "教程确定": {
@@ -71,6 +88,7 @@
         ],
         "box_index": 0,
         "action": "Click",
-        "post_delay": 500
+        "post_delay": 500,
+        "enabled": false
     }
 }

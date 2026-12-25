@@ -36,6 +36,10 @@ npx @nekosu/maa-tools check
 python tools/run_picli.py
 python tools/run_picli.py -d
 
+# 启动 MXU 图形界面（下载到 ui/ 并同步运行目录；--prepare 仅准备不启动）
+python tools/run_mxu.py
+python tools/run_mxu.py --prepare
+
 # 验证 Agent 可导入
 cd agent && python -c "import main"
 ```

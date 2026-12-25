@@ -29,6 +29,24 @@ os_name = sys.argv[2]
 arch = sys.argv[3]
 
 
+def rewrite_agent_exec(interface: dict) -> None:
+    """将打包产物中的 agent 启动命令指向内置便携 Python。"""
+    if os_name == "win":
+        exec_path = "./python/python.exe"
+    elif os_name in ("macos", "linux"):
+        exec_path = "./python/bin/python3"
+    else:
+        return
+
+    agent = interface.get("agent")
+    if isinstance(agent, dict):
+        agent["child_exec"] = exec_path
+    elif isinstance(agent, list):
+        for item in agent:
+            if isinstance(item, dict):
+                item["child_exec"] = exec_path
+
+
 def install_deps():
     if not (working_dir / "deps" / "bin").exists():
         print('Please download the MaaFramework to "deps" first.')
@@ -66,6 +84,7 @@ def install_resource():
         interface = jsonc.load(f)
 
     interface["version"] = version
+    rewrite_agent_exec(interface)
 
     with open(install_path / "interface.json", "w", encoding="utf-8") as f:
         jsonc.dump(interface, f, ensure_ascii=False, indent=4)
