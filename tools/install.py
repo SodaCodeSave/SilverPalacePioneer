@@ -92,6 +92,10 @@ def install_resource():
 
 def install_chores():
     shutil.copy2(
+        working_dir / "icon.png",
+        install_path,
+    )
+    shutil.copy2(
         working_dir / "README.md",
         install_path,
     )

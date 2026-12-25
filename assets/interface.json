@@ -4,12 +4,13 @@
     // 文档：https://maafw.xyz/docs/3.3-ProjectInterfaceV2
     // 示例：https://github.com/MaaXYZ/MaaFramework/blob/main/sample/interface.json
     "interface_version": 2,
-    "name": "MaaSilverPalace",
-    "label": "白银之城",
-    "description": "基于 MaaFramework 的《白银之城》自动化助手。",
-    "contact": "https://github.com/",
+    "name": "SilverPalacePioneer",
+    "label": "白银之城开荒助手",
+    "icon": "./icon.png",
+    "description": "白银之城开荒助手（SilverPalacePioneer）是一款基于 MaaFramework 的《白银之城》桌面端自动化助手，提供跳过剧情、教程翻页、自动钩索、自动交互与自动战斗等开荒辅助功能。仅支持 16:9 桌面端且需管理员权限运行，与游戏官方无关。",
+    "contact": "QQ 交流群：851367876 · [GitHub Issues](https://github.com/SodaCodeSave/MaaSilverPalace/issues)",
     "license": "MIT",
-    "welcome": "MaaSilverPalace 首次使用，请先选择控制器与任务。",
+    "welcome": "欢迎使用白银之城开荒助手（SilverPalacePioneer）—— 基于 MaaFramework 的《白银之城》桌面端自动化助手。\n首次使用请选择「桌面端」控制器与「一键开荒辅助」任务，在「功能开关」中勾选需要的自动化功能，并以管理员身份运行主程序。\n反馈问题请加入 QQ 交流群 851367876 或前往 GitHub Issues。",
     // 填写项目地址和版本号可实现自动更新功能
     "github": "https://github.com/SodaCodeSave/MaaSilverPalace",
     "version": "0.1.0",
@@ -67,29 +68,6 @@
             "option": [
                 "功能开关"
             ]
-        },
-        {
-            "name": "普通任务",
-            "entry": "MyTask1"
-        },
-        {
-            "name": "选项任务",
-            "entry": "MyTask2",
-            "option": [
-                "任务选项1"
-            ]
-        },
-        {
-            "name": "参数任务",
-            "entry": "MyTask3",
-            "option": [
-                "任务选项1"
-            ],
-            "pipeline_override": {}
-        },
-        {
-            "name": "自定义识别与动作示例",
-            "entry": "FindSmallestNumber"
         }
     ],
     "option": {
@@ -165,27 +143,6 @@
                         },
                         "战斗QTE": {
                             "enabled": true
-                        }
-                    }
-                }
-            ]
-        },
-        "任务选项1": {
-            "type": "select",
-            "cases": [
-                {
-                    "name": "文本1",
-                    "pipeline_override": {
-                        "OcrTask": {
-                            "text": "文本1"
-                        }
-                    }
-                },
-                {
-                    "name": "文本2",
-                    "pipeline_override": {
-                        "OcrTask": {
-                            "text": "文本2"
                         }
                     }
                 }

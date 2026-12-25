@@ -1,11 +1,12 @@
 # AGENTS.md
 
-本仓库是 MaaFramework 项目 `MaaSilverPalace`（游戏《白银之城》）。修改前先看本文件与 `README.md`。
+本仓库是 MaaFramework 项目「白银之城开荒助手」（`SilverPalacePioneer`，游戏《白银之城》）。修改前先看本文件与 `README.md`。
 
 ## 关键路径
 
 | 路径 | 作用 |
 | --- | --- |
+| `icon.png` | 应用图标 |
 | `assets/interface.json` | ProjectInterface V2 配置：控制器、资源、任务入口、选项、Agent |
 | `assets/resource/pipeline/*.json` | 任务流水线（jsonc，递归加载） |
 | `assets/resource/image/` | 模板匹配图片，必须按短边 720p 缩放后的截图裁剪 |
