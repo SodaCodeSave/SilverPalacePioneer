@@ -30,13 +30,15 @@
             "name": "桌面端",
             "label": "桌面端（PC 客户端）",
             "type": "Win32",
+            // 游戏进程为管理员权限，控制器需以管理员身份运行才能注入输入
+            "permission_required": true,
             "win32": {
-                // 国际服 PC 客户端窗口名：SilverPalaceClient；国服窗口名待实测后调整
+                // 窗口标题：国际服 SilverPalaceClient / 国服 SilverPalace
                 "class_regex": ".*",
-                "window_regex": "SilverPalaceClient",
+                "window_regex": "SilverPalace",
                 // 截图及控制方式，请根据项目实际情况修改
                 // 文档: https://maafw.xyz/docs/2.4-ControlMethods
-                "screencap": "PrintWindow", // 可选：GDI / FramePool / DXGI_DesktopDup / DXGI_DesktopDup_Window / PrintWindow / ScreenDC
+                "screencap": "FramePool", // 可选：GDI / FramePool / DXGI_DesktopDup / DXGI_DesktopDup_Window / PrintWindow / ScreenDC
                 "mouse": "PostMessageWithCursorPos", // 可选：Seize / SendMessage / PostMessage / SendMessageWithCursorPos / PostMessageWithCursorPos / Interception 等
                 "keyboard": "PostMessageWithCursorPos"
             }
