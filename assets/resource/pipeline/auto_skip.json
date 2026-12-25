@@ -1,0 +1,76 @@
+{
+    // 入口节点：持续检测钩索提示、剧情跳过与教程界面，命中后处理并回到本节点继续轮询
+    "开始后台自动跳过": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "timeout": -1,
+        "rate_limit": 20,
+        "next": [
+            "[JumpBack]钩索提示",
+            "[JumpBack]确认跳过弹窗",
+            "[JumpBack]跳过剧情按钮",
+            "[JumpBack]教程下一页",
+            "[JumpBack]教程确定"
+        ]
+    },
+    // 出现“F 钩索”交互提示时按 F 触发钩锁
+    "钩索提示": {
+        "recognition": "Custom",
+        "custom_recognition": "hook_prompt",
+        "custom_recognition_param": {
+            "threshold": 0.75
+        },
+        "action": "ClickKey",
+        "key": 70,
+        "post_delay": 150
+    },
+    // 剧情梗概弹窗：点击“跳过剧情”
+    "确认跳过弹窗": {
+        "recognition": "TemplateMatch",
+        "template": "skip_confirm.png",
+        "roi": [600, 480, 450, 150],
+        "threshold": 0.8,
+        "action": "Click",
+        "post_delay": 800
+    },
+    // 右上角跳过图标：点击后出现剧情梗概弹窗
+    "跳过剧情按钮": {
+        "recognition": "TemplateMatch",
+        "template": "skip_button.png",
+        "roi": [1080, 0, 200, 120],
+        "threshold": 0.7,
+        "action": "Click",
+        "post_delay": 800
+    },
+    // 教程未到最后一页：点击下一页
+    "教程下一页": {
+        "recognition": "TemplateMatch",
+        "template": "page_next.png",
+        "roi": [960, 240, 160, 140],
+        "threshold": 0.8,
+        "action": "Click",
+        "post_delay": 700
+    },
+    // 教程最后一页：教程确定按钮与页码高亮同时存在时点击确定
+    "教程确定": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "TemplateMatch",
+                "template": "tutorial_confirm.png",
+                "roi": [500, 630, 280, 80],
+                "threshold": 0.85
+            },
+            {
+                "recognition": "ColorMatch",
+                "roi": [590, 622, 100, 22],
+                "lower": [175, 175, 175],
+                "upper": [235, 235, 235],
+                "count": 30
+            }
+        ],
+        "box_index": 0,
+        "action": "Click",
+        "post_delay": 500
+    }
+}

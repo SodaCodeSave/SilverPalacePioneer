@@ -66,8 +66,16 @@ python tools/run_picli.py -d
 ## 控制器
 
 - **安卓端（Adb）**：支持模拟器 / 真机，国服包名 `com.happyelements.silverpalace`，国际服 `com.elementagames.silverpalace.google`。
-- **桌面端（Win32）**：窗口标题匹配 `SilverPalace`（国际服 `SilverPalaceClient` / 国服 `SilverPalace`），`screencap` 为 `FramePool`，并开启 `permission_required`（游戏进程为管理员权限）。输入方式 `PostMessageWithCursorPos` 尚未实测，不生效时改用 `Seize` 或 `Interception`（说明见 [控制方式](./deps/docs/zh_cn/2.4-控制方式说明.md)）。
-- **自动跳过剧情**：右上角跳过图标用模板 `assets/resource/image/skip_button.png` 匹配，点击后在“剧情梗概”弹窗中用 OCR 匹配“跳过剧情”按钮。
+- **桌面端（Win32）**：窗口标题匹配 `SilverPalace`（国际服 `SilverPalaceClient` / 国服 `SilverPalace`），`screencap` 为 `FramePool`，并开启 `permission_required`（游戏进程为管理员权限）。输入方式已实测使用 `PostMessageWithCursorPos`（不生效时改用 `Seize` 或 `Interception`，说明见 [控制方式](./deps/docs/zh_cn/2.4-控制方式说明.md)）。
+
+## 后台自动跳过（剧情 / 教程 / 钩索）
+
+单一后台循环任务，持续轮询，命中哪个处理哪个：
+
+- **钩索**：自定义识别 `hook_prompt`（`agent/my_reco.py`）用 F 键帽模板匹配，命中后按 `F` 键；持续识别，可连续触发。
+- **剧情**：右上角跳过图标（`skip_button.png`）→ 点击 → “剧情梗概”弹窗的“跳过剧情”按钮（`skip_confirm.png`）→ 点击。跳过按钮隐藏时由玩家自行点击画面唤醒。
+- **教程**：下一页箭头可用时点击下一页（`page_next.png`），到最后一页后点击“确定”（`tutorial_confirm.png` + 页码圆点高亮双条件）。
+- 识别区域与模板均基于短边 720p（1280×720）游戏画面。
 
 ## Agent
 
