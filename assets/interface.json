@@ -31,9 +31,9 @@
             "label": "桌面端（PC 客户端）",
             "type": "Win32",
             "win32": {
-                // 窗口过滤正则，进入游戏后按实际窗口标题 / 类名调整
+                // 国际服 PC 客户端窗口名：SilverPalaceClient；国服窗口名待实测后调整
                 "class_regex": ".*",
-                "window_regex": "白银之城",
+                "window_regex": "SilverPalaceClient",
                 // 截图及控制方式，请根据项目实际情况修改
                 // 文档: https://maafw.xyz/docs/2.4-ControlMethods
                 "screencap": "PrintWindow", // 可选：GDI / FramePool / DXGI_DesktopDup / DXGI_DesktopDup_Window / PrintWindow / ScreenDC

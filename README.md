@@ -66,7 +66,7 @@ python tools/run_picli.py -d
 ## 控制器
 
 - **安卓端（Adb）**：支持模拟器 / 真机，国服包名 `com.happyelements.silverpalace`，国际服 `com.elementagames.silverpalace.google`。
-- **桌面端（Win32）**：`window_regex` 暂为占位 `白银之城`，`screencap` / `mouse` / `keyboard` 为模板默认值。进入游戏后用 MaaPipelineEditor 或 VSCode 插件抓取实际窗口类名、标题，并按需调整截图与输入方式（说明见 [控制方式](./deps/docs/zh_cn/2.4-控制方式说明.md)）。
+- **桌面端（Win32）**：`window_regex` 为国际服 PC 客户端窗口名 `SilverPalaceClient`（国服窗口名待实测），`screencap` / `mouse` / `keyboard` 为模板默认值。进入游戏后可用 MaaPipelineEditor 或 VSCode 插件抓取实际窗口类名、标题，并按需调整截图与输入方式（说明见 [控制方式](./deps/docs/zh_cn/2.4-控制方式说明.md)）。
 
 ## Agent
 
