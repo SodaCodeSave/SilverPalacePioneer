@@ -1,18 +1,78 @@
 {
-    // 入口节点：持续检测钩索提示、剧情跳过与教程界面，命中后处理并回到本节点继续轮询
+    // 入口节点：持续检测战斗 QTE、化解、钩索提示、剧情跳过与教程界面，命中后处理并回到本节点继续轮询
     "开始一键开荒辅助": {
         "recognition": "DirectHit",
         "action": "DoNothing",
         "timeout": -1,
         "rate_limit": 20,
         "next": [
-            "[JumpBack]钩索提示",
-            "[JumpBack]交互提示",
             "[JumpBack]确认跳过弹窗",
             "[JumpBack]跳过剧情按钮",
+            "[JumpBack]战斗QTE",
+            "[JumpBack]化解提示",
+            "[JumpBack]战斗攻击",
+            "[JumpBack]钩索提示",
+            "[JumpBack]交互提示",
             "[JumpBack]教程下一页",
             "[JumpBack]教程确定"
         ]
+    },
+    // 战斗中识别到战斗 UI（底部 E 图标）：自动左键攻击（间隔随机约 300ms）
+    "战斗攻击": {
+        "recognition": "Custom",
+        "custom_recognition": "combat_state",
+        "custom_recognition_param": {
+            "threshold": 0.6
+        },
+        "roi": [700, 620, 180, 80],
+        "action": "Custom",
+        "custom_action": "auto_attack",
+        "custom_action_param": {
+            "interval": 0.3,
+            "jitter": 0.08
+        },
+        "post_delay": 0,
+        "enabled": false
+    },
+    // 战斗中出现“化解”右键提示且处于战斗状态时自动点击鼠标右键
+    "化解提示": {
+        "recognition": "And",
+        "all_of": [
+            {
+                "recognition": "Custom",
+                "custom_recognition": "huajie_prompt",
+                "custom_recognition_param": {
+                    "threshold": 0.75
+                },
+                "roi": [500, 380, 450, 220]
+            },
+            {
+                "recognition": "Custom",
+                "custom_recognition": "combat_state",
+                "custom_recognition_param": {
+                    "threshold": 0.6
+                },
+                "roi": [700, 620, 180, 80]
+            }
+        ],
+        "box_index": 0,
+        "action": "Click",
+        "contact": 1,
+        "post_delay": 150,
+        "enabled": false
+    },
+    // 战斗中出现 QTE（圆形 F 提示）时连按 F
+    "战斗QTE": {
+        "recognition": "Custom",
+        "custom_recognition": "qte_prompt",
+        "custom_recognition_param": {
+            "threshold": 0.8
+        },
+        "roi": [200, 250, 880, 420],
+        "action": "ClickKey",
+        "key": 70,
+        "post_delay": 100,
+        "enabled": false
     },
     // 出现“F 钩索”提示时按 F 触发钩索
     "钩索提示": {
@@ -43,19 +103,20 @@
         "recognition": "TemplateMatch",
         "template": "skip_confirm.png",
         "roi": [600, 480, 450, 150],
-        "threshold": 0.8,
+        "threshold": 0.75,
         "action": "Click",
         "post_delay": 800,
         "enabled": false
     },
-    // 右上角跳过图标：点击后出现剧情梗概弹窗
+    // 右上角跳过图标：点击后等待弹窗出现，避免重复点击把弹窗关掉
     "跳过剧情按钮": {
         "recognition": "TemplateMatch",
         "template": "skip_button.png",
-        "roi": [1080, 0, 200, 120],
-        "threshold": 0.7,
+        "green_mask": true,
+        "roi": [1190, 28, 90, 50],
+        "threshold": 0.8,
         "action": "Click",
-        "post_delay": 800,
+        "post_delay": 2000,
         "enabled": false
     },
     // 教程未到最后一页：点击下一页

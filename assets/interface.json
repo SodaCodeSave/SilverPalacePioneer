@@ -102,7 +102,8 @@
                 "自动跳过剧情",
                 "自动翻页教程",
                 "自动钩索",
-                "自动交互"
+                "自动交互",
+                "自动战斗"
             ],
             "cases": [
                 {
@@ -147,6 +148,22 @@
                     "description": "出现任意 F 提示（交互、拾取、对话、钩索等）时自动按 F",
                     "pipeline_override": {
                         "交互提示": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "自动战斗",
+                    "label": "自动战斗",
+                    "description": "战斗中自动左键攻击（随机约 300ms），出现“化解”提示自动右键，出现 QTE 时连按 F",
+                    "pipeline_override": {
+                        "战斗攻击": {
+                            "enabled": true
+                        },
+                        "化解提示": {
+                            "enabled": true
+                        },
+                        "战斗QTE": {
                             "enabled": true
                         }
                     }

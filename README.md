@@ -89,7 +89,8 @@ python tools/run_mxu.py
 - **自动翻页教程**：下一页箭头可用时点击下一页（`page_next.png`），到最后一页后点击“确定”（`tutorial_confirm.png` + 页码圆点高亮双条件）。
 - **自动钩索**：识别 `F 钩索` 提示并按 `F`，可连续触发。
 - **自动交互**：识别任意 `F` 键帽提示（交互、拾取、对话、钩索等）并按 `F`。
-- 钩索与交互共用的自定义识别为 `f_prompt`（`agent/my_reco.py`），用 F 键帽模板做半分辨率 FFT 归一化相关匹配；识别区域与模板均基于短边 720p（1280×720）游戏画面。
+- **自动战斗**：识别战斗 UI 底部 `E` 图标判定进入战斗（仅作判定，不会点击 `E`），战斗中通过自定义动作 `auto_attack` 在画面中心区域自动左键攻击（间隔 `300ms ± 80ms` 随机）；出现鼠标「化解」提示时自动点击鼠标右键；出现圆形 `F` 战斗 QTE 时连按 `F`。红色危险预警的自动 Shift 闪避暂未实现。
+- 钩索与交互共用的自定义识别为 `f_prompt`（`agent/my_reco.py`），用 F 键帽模板做半分辨率 FFT 归一化相关匹配；战斗相关的 `combat_state`、`huajie_prompt`、`qte_prompt` 使用全分辨率 FFT 归一化相关匹配对应小图标模板（`agent/combat_e_icon.png`、`agent/huajie_icon.png`、`agent/qte_f.png`）。识别区域与模板均基于短边 720p（1280×720）游戏画面。
 - 管线中各功能节点默认 `enabled: false`，由「功能开关」勾选项的 `pipeline_override` 打开。
 
 ## Agent 与内置 Python 运行时
