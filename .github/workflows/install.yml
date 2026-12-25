@@ -87,7 +87,7 @@ jobs:
           - { os: win, arch: x86_64, platform: win-x86_64, runner: windows-latest, py_asset: x86_64-pc-windows-msvc, py_exec: python/python.exe }
           - { os: win, arch: aarch64, platform: win-aarch64, runner: windows-11-arm, py_asset: aarch64-pc-windows-msvc, py_exec: python/python.exe }
           - { os: macos, arch: x86_64, platform: macos-x86_64, runner: macos-15-intel, py_asset: x86_64-apple-darwin, py_exec: python/bin/python3 }
-          - { os: macos, arch: aarch64, platform: macos-aarch64, runner: macos-latest, py_asset: aarch64-apple-darwin, py_exec: python/bin/python3 }
+          - { os: macos, arch: aarch64, platform: macos-aarch64, runner: macos-14, py_asset: aarch64-apple-darwin, py_exec: python/bin/python3 }
           - { os: linux, arch: x86_64, platform: linux-x86_64, runner: ubuntu-24.04, py_asset: x86_64-unknown-linux-gnu, py_exec: python/bin/python3 }
           - { os: linux, arch: aarch64, platform: linux-aarch64, runner: ubuntu-24.04-arm, py_asset: aarch64-unknown-linux-gnu, py_exec: python/bin/python3 }
     env:
