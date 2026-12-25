@@ -9,6 +9,9 @@
 
 </div>
 
+> [!IMPORTANT]
+> 本项目已停止独立维护，建议使用 [**MaaSilverPalace（Maa 白银之城）**](https://github.com/ArsvineZhu/MaaSilverPalace)。开荒辅助功能已提交移植 PR，本仓库仅保留历史版本。
+
 白银之城开荒助手（SilverPalacePioneer）提供《白银之城》一键开荒辅助等功能，由 MaaFramework 强力驱动
 
 遇到问题请去 Issues 反馈，或前往 QQ 交流群进行反馈
